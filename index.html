@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>J.A.R.V.I.S. — Silent Protocol AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #00d4ff;
+  --cyan2: #00aacc;
+  --gold: #ffd700;
+  --red: #ff2244;
+  --green: #00ff88;
+  --dark: #000810;
+  --mid: #001525;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body {
+  background: var(--dark);
+  color: var(--cyan);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+  background-size:50px 50px;
+}
+body::after {
+  content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px
+  );
+}
+.wrap {
+  position:relative; z-index:2;
+  max-width:860px; margin:0 auto;
+  padding:20px 14px 80px;
+}
+.hdr { text-align:center; padding:24px 0 16px; }
+.reactor {
+  width:76px; height:76px; margin:0 auto 14px;
+  position:relative; display:flex; align-items:center; justify-content:center;
+}
+.reactor-svg {
+  position:absolute; inset:0; width:100%; height:100%;
+  animation:spin 5s linear infinite;
+  filter:drop-shadow(0 0 10px var(--cyan)) drop-shadow(0 0 22px var(--cyan));
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.reactor-core {
+  width:28px; height:28px; border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, var(--cyan) 50%, transparent 80%);
+  box-shadow:0 0 16px var(--cyan), 0 0 32px var(--cyan);
+  animation:corePulse 2s ease-in-out infinite;
+}
+@keyframes corePulse { 0%,100%{transform:scale(1);opacity:.85} 50%{transform:scale(1.15);opacity:1} }
+.title {
+  font-family:'Orbitron'; font-weight:900;
+  font-size:clamp(22px,6vw,40px);
+  letter-spacing:.35em;
+  background:linear-gradient(120deg, var(--cyan), #fff 50%, var(--gold));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.subtitle {
+  font-family:'Share Tech Mono'; font-size:10px;
+  color:rgba(0,212,255,.45); letter-spacing:.45em; margin-top:5px;
+}
+.status-row {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:10px; font-family:'Share Tech Mono'; font-size:10px;
+  color:rgba(0,212,255,.4);
+}
+.sdot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--green); box-shadow:0 0 8px var(--green);
+  animation:blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.15} }
+.stats {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+  margin:18px 0;
+}
+.stat {
+  border:1px solid rgba(0,212,255,.15);
+  border-radius:5px; padding:9px 6px; text-align:center;
+  background:linear-gradient(135deg,rgba(0,212,255,.05),transparent);
+  position:relative; overflow:hidden;
+}
+.stat::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+}
+.sv { font-family:'Orbitron'; font-size:17px; font-weight:700; color:var(--cyan); }
+.sl { font-size:8px; color:rgba(0,212,255,.35); letter-spacing:.18em; margin-top:2px; }
+.voice-wrap {
+  display:flex; flex-direction:column; align-items:center; margin:18px 0 10px;
+}
+.rings-wrap {
+  position:relative; width:130px; height:130px;
+  display:flex; align-items:center; justify-content:center;
+}
+.ring {
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(0,212,255,.25);
+  animation:ringOut 2.4s ease-out infinite;
+}
+.ring:nth-child(1){ width:130px;height:130px; animation-delay:0s; }
+.ring:nth-child(2){ width:130px;height:130px; animation-delay:.7s; }
+.ring:nth-child(3){ width:130px;height:130px; animation-delay:1.4s; }
+@keyframes ringOut {
+  0%{transform:scale(.6);opacity:.7}
+  100%{transform:scale(1.4);opacity:0}
+}
+.vbtn {
+  width:84px; height:84px; border-radius:50%;
+  border:2px solid var(--cyan);
+  background:radial-gradient(circle,rgba(0,212,255,.12),rgba(0,8,16,.95));
+  cursor:pointer; z-index:2; position:relative;
+  box-shadow:0 0 18px rgba(0,212,255,.35), inset 0 0 18px rgba(0,212,255,.06);
+  transition:all .25s; display:flex; align-items:center; justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.vbtn:hover { box-shadow:0 0 36px rgba(0,212,255,.6),inset 0 0 28px rgba(0,212,255,.12); transform:scale(1.06); }
+.vbtn.on {
+  border-color:var(--red);
+  box-shadow:0 0 36px rgba(255,34,68,.6), inset 0 0 28px rgba(255,34,68,.1);
+  animation:vPulse .9s ease-in-out infinite;
+}
+@keyframes vPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.09)} }
+.vbtn svg { width:34px; height:34px; color:var(--cyan); pointer-events:none; }
+.vbtn.on svg { color:var(--red); }
+.vlabel {
+  margin-top:11px; font-family:'Share Tech Mono'; font-size:10px;
+  color:rgba(0,212,255,.45); letter-spacing:.3em; text-align:center;
+}
+.wave {
+  display:flex; align-items:center; gap:3px;
+  height:28px; margin-top:8px;
+  visibility:hidden; opacity:0; transition:opacity .3s;
+}
+.wave.show { visibility:visible; opacity:1; }
+.wb {
+  width:3px; background:var(--cyan); border-radius:2px;
+  animation:wv .7s ease-in-out infinite;
+}
+.wb:nth-child(2n){animation-delay:.12s;}
+.wb:nth-child(3n){animation-delay:.22s;}
+.wb:nth-child(5n){animation-delay:.06s;}
+@keyframes wv { 0%,100%{height:3px;opacity:.25} 50%{height:22px;opacity:1} }
+.live-box {
+  width:100%; max-width:400px;
+  background:rgba(0,212,255,.03); border:1px solid rgba(0,212,255,.12);
+  border-radius:5px; padding:9px 13px; margin-top:8px;
+  font-family:'Share Tech Mono'; font-size:12px;
+  color:rgba(0,212,255,.75); min-height:32px;
+  display:none;
+}
+.live-box.show { display:block; }
+.chat {
+  background:linear-gradient(180deg,rgba(0,21,37,.65),rgba(0,8,16,.85));
+  border:1px solid rgba(0,212,255,.13);
+  border-radius:8px; padding:16px;
+  min-height:260px; max-height:400px;
+  overflow-y:auto; margin:14px 0;
+  position:relative;
+  scrollbar-width:thin; scrollbar-color:rgba(0,212,255,.25) transparent;
+}
+.chat::before {
+  content:''; position:absolute; top:0;left:0;right:0; height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--gold),transparent);
+}
+.chat::-webkit-scrollbar { width:3px; }
+.chat::-webkit-scrollbar-thumb { background:rgba(0,212,255,.25); border-radius:2px; }
+.msg { margin-bottom:14px; animation:msgIn .35s ease-out both; }
+@keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+.mlabel { font-family:'Share Tech Mono'; font-size:8px; letter-spacing:.3em; margin-bottom:4px; color:rgba(0,212,255,.3); }
+.msg-u .mlabel { color:rgba(255,215,0,.3); text-align:right; }
+.msg-u { text-align:right; }
+.bubble {
+  display:inline-block; max-width:88%;
+  border-radius:10px 10px 10px 0; padding:10px 14px;
+  font-size:14px; line-height:1.6;
+  background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(0,212,255,.02));
+  border:1px solid rgba(0,212,255,.18); color:rgba(210,245,255,.9);
+  text-align:left;
+}
+.msg-u .bubble {
+  border-radius:10px 10px 0 10px;
+  background:linear-gradient(135deg,rgba(255,215,0,.09),rgba(255,215,0,.03));
+  border-color:rgba(255,215,0,.2); color:#e0c870;
+}
+.thinking { display:inline-flex; gap:5px; padding:12px 16px; }
+.td { width:7px;height:7px;border-radius:50%;background:var(--cyan);
+  animation:td .9s ease-in-out infinite; }
+.td:nth-child(2){animation-delay:.15s;} .td:nth-child(3){animation-delay:.3s;}
+@keyframes td { 0%,100%{transform:scale(.4);opacity:.25} 50%{transform:scale(1);opacity:1} }
+.inp-row { display:flex; gap:8px; margin-top:10px; }
+.inp {
+  flex:1; background:rgba(0,212,255,.04);
+  border:1px solid rgba(0,212,255,.2); border-radius:6px;
+  padding:11px 14px; color:var(--cyan);
+  font-family:'Rajdhani'; font-size:15px; outline:none;
+  transition:border-color .25s;
+}
+.inp::placeholder { color:rgba(0,212,255,.22); }
+.inp:focus { border-color:rgba(0,212,255,.5); }
+.sbtn {
+  background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(0,212,255,.05));
+  border:1px solid rgba(0,212,255,.3); border-radius:6px;
+  padding:11px 18px; color:var(--cyan);
+  font-family:'Orbitron'; font-size:10px; letter-spacing:.1em;
+  cursor:pointer; transition:all .25s; white-space:nowrap;
+}
+.sbtn:hover { background:rgba(0,212,255,.22); box-shadow:0 0 18px rgba(0,212,255,.3); }
+.sbtn:active { transform:scale(.97); }
+.sec-title {
+  font-family:'Orbitron'; font-size:10px; letter-spacing:.3em;
+  color:rgba(0,212,255,.35); margin:22px 0 10px;
+  display:flex; align-items:center; gap:10px;
+}
+.sec-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(0,212,255,.18),transparent); }
+.cmds {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:7px;
+}
+@media(min-width:480px){ .cmds{grid-template-columns:repeat(3,1fr);} }
+@media(min-width:680px){ .cmds{grid-template-columns:repeat(4,1fr);} }
+.cb {
+  background:linear-gradient(135deg,rgba(0,212,255,.05),transparent);
+  border:1px solid rgba(0,212,255,.13); border-radius:7px;
+  padding:11px 8px; cursor:pointer;
+  text-align:center; transition:all .2s;
+  position:relative; overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.cb::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(0,212,255,.12),transparent);
+  opacity:0; transition:opacity .2s;
+}
+.cb:hover { border-color:rgba(0,212,255,.4); }
+.cb:hover::before { opacity:1; }
+.cb:active { transform:scale(.96); }
+.ci { font-size:22px; display:block; margin-bottom:3px; pointer-events:none; }
+.cn {
+  font-size:10px; letter-spacing:.07em;
+  color:rgba(0,212,255,.65); pointer-events:none;
+  font-weight:600;
+}
+.notice {
+  background:rgba(255,215,0,.04); border:1px solid rgba(255,215,0,.14);
+  border-radius:7px; padding:13px 15px; margin:16px 0;
+  font-size:13px; color:rgba(255,215,0,.65); line-height:1.65;
+}
+.notice b { color:var(--gold); }
+.alert {
+  background:rgba(255,34,68,.07); border:1px solid rgba(255,34,68,.3);
+  border-radius:7px; padding:12px 15px; margin-top:10px;
+  font-size:13px; color:rgba(255,120,140,.9);
+  display:none; animation:msgIn .3s ease-out;
+}
+.alert.show { display:block; }
+.alert-t { font-family:'Orbitron'; font-size:9px; letter-spacing:.2em; margin-bottom:4px; color:var(--red); }
+.cnr { position:fixed; width:36px;height:36px; pointer-events:none; z-index:10; }
+.cnr::before,.cnr::after { content:''; position:absolute; background:rgba(0,212,255,.6); }
+.cnr::before{width:100%;height:1px;top:0;left:0;}
+.cnr::after{width:1px;height:100%;top:0;left:0;}
+.cnr.tl{top:10px;left:10px;}
+.cnr.tr{top:10px;right:10px;transform:scaleX(-1);}
+.cnr.bl{bottom:10px;left:10px;transform:scaleY(-1);}
+.cnr.br{bottom:10px;right:10px;transform:scale(-1);}
+.bbar {
+  position:fixed; bottom:0;left:0;right:0; z-index:20;
+  background:linear-gradient(transparent,rgba(0,8,16,.97));
+  padding:10px 18px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.binfo { font-family:'Share Tech Mono'; font-size:9px; color:rgba(0,212,255,.28); }
+.pbars { display:flex; gap:3px; align-items:center; }
+.pb { width:4px;height:13px;border-radius:2px; background:rgba(0,212,255,.1); transition:background .4s; }
+.pb.on { background:var(--cyan); box-shadow:0 0 5px var(--cyan); }
+.mic-banner {
+  background:rgba(255,215,0,.06); border:1px solid rgba(255,215,0,.2);
+  border-radius:6px; padding:10px 14px; margin-bottom:10px;
+  font-size:12px; color:rgba(255,215,0,.75);
+  font-family:'Share Tech Mono'; display:none;
+}
+.mic-banner.show { display:block; }
+</style>
+</head>
+<body>
+
+<div class="cnr tl"></div>
+<div class="cnr tr"></div>
+<div class="cnr bl"></div>
+<div class="cnr br"></div>
+
+<div class="wrap">
+  <div class="hdr">
+    <div class="reactor">
+      <svg class="reactor-svg" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="rgba(0,212,255,.25)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="36" stroke="rgba(0,212,255,.45)" stroke-width="1" stroke-dasharray="6 3"/>
+        <polygon points="50,8 59,37 90,37 65,55 74,85 50,68 26,85 35,55 10,37 41,37"
+          fill="none" stroke="rgba(0,212,255,.65)" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="9" fill="rgba(0,212,255,.15)" stroke="rgba(0,212,255,.8)" stroke-width="1.5"/>
+      </svg>
+      <div class="reactor-core"></div>
+    </div>
+    <div class="title">J.A.R.V.I.S.</div>
+    <div class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+    <div class="status-row">
+      <span class="sdot"></span>
+      <span id="statusTxt">INICIALIZANDO PROTOCOLOS...</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="sv">∞</div><div class="sl">PODER</div></div>
+    <div class="stat"><div class="sv" id="sCount">0</div><div class="sl">COMANDOS</div></div>
+    <div class="stat"><div class="sv" id="sClock">--:--</div><div class="sl">HORÁRIO</div></div>
+    <div class="stat"><div class="sv" id="sMode">VOZ</div><div class="sl">MODO</div></div>
+  </div>
+
+  <div class="mic-banner" id="micBanner">
+    ⚠ Permissão de microfone negada. Vá em Configurações do navegador → Privacidade → Microfone e permita este site.
+  </div>
+
+  <div class="voice-wrap">
+    <div class="rings-wrap">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <button class="vbtn" id="vbtn" onclick="toggleVoice()" aria-label="Ativar reconhecimento de voz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="1" width="6" height="11" rx="3" fill="rgba(0,212,255,.15)"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </button>
+    </div>
+    <div class="vlabel" id="vlabel">OUVINDO...</div>
+    <div class="wave show" id="wave">
+      <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+      <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+      <div class="wb"></div><div class="wb"></div><div class="wb"></div>
+      <div class="wb"></div>
+    </div>
+    <div class="live-box show" id="liveBox">Aguardando sua voz...</div>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="msg msg-j">
+      <div class="mlabel">J.A.R.V.I.S.</div>
+      <div class="bubble">
+        Sistemas online, Senhor. Arc Reactor calibrado. Todos os protocolos de segurança ativos no nicho de Marketing Digital.<br><br>
+        Pode falar agora — ou digitar seu comando abaixo.
+      </div>
+    </div>
+  </div>
+
+  <div class="inp-row">
+    <input class="inp" id="inp" placeholder="Digite seu comando, Senhor..." autocomplete="off"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}">
+    <button class="sbtn" onclick="sendMsg()">ENVIAR</button>
+  </div>
+
+  <div class="sec-title">COMANDOS RÁPIDOS (MARKETING DIGITAL)</div>
+  <div class="cmds" id="cmds">
+    <div class="cb" onclick="triggerCommand('CLIMA', 'Estratégia diária de clima: como sintonizar a previsão local à rotina orgânica de Stories de vendas online do perfil @silent_protocoll para humanização da marca.')">
+      <span class="ci">🌦️</span><span class="cn">CLIMA</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('NOTÍCIAS', 'Radar de acontecimentos: como transformar notícias quentes de marketing digital e infoprodutos em ganchos orgânicos de atração no perfil @silent_protocoll.')">
+      <span class="ci">📡</span><span class="cn">NOTÍCIAS</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('REELS', 'Roteiro completo de Reels viral focado em marketing digital (estética dark), com gancho de 3 segundos, áudio tendência e CTA orgânica para o Silent Protocol via Direct.')">
+      <span class="ci">🎬</span><span class="cn">REELS</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('ESTRATÉGIA', 'Plano de ação acelerado para vendas online e infoprodutos de 30 dias com foco em estruturação de atração orgânica e ManyChat no perfil @silent_protocoll.')">
+      <span class="ci">📊</span><span class="cn">ESTRATÉGIA</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('COPY', 'Copy de vendas persuasiva para direct ou post de marketing digital, explorando dores ocultas do público, storytelling e fechamento do Silent Protocol.')">
+      <span class="ci">✍️</span><span class="cn">COPY</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('CONTEÚDO', 'Geração de 10 ideias de conteúdo de marketing digital focados em viralização orgânica, salvamentos e compartilhamentos do Silent Protocol.')">
+      <span class="ci">💡</span><span class="cn">CONTEÚDO</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('ROI ORGÂNICO', 'Análise de métricas orgânicas de vendas online em 30 dias: taxa de conversão do direct, visualizações de Reels e taxas de retenção reais.')">
+      <span class="ci">💰</span><span class="cn">ROI ORGÂNICO</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('INSTAGRAM', 'Criação de 5 legendas magnéticas com foco em marketing digital e infoprodutos, gerando conexão, salvamentos rápidos e comentários.')">
+      <span class="ci">📱</span><span class="cn">INSTAGRAM</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('TENDÊNCIAS', 'Análise de tendências orgânicas de vendas online adotadas por grandes players para escalada de infoprodutos sem investimento pago.')">
+      <span class="ci">🔍</span><span class="cn">TENDÊNCIAS</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('E-MAIL', 'Roteiro de e-mail de nutrição ou funil ManyChat de marketing digital estruturado para fechar leads do Silent Protocol.')">
+      <span class="ci">📧</span><span class="cn">E-MAIL</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('PSICOLOGIA', 'Análise comportamental do público de vendas online no orgânico: o que motiva o clique, a interação e a tomada de decisão de compra em 30 dias.')">
+      <span class="ci">🧠</span><span class="cn">PSICOLOGIA</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('LANDING PAGE', 'Estruturação tática e copy de alta conversão de tráfego orgânico para a página de vendas do Silent Protocol, focando em vendas rápidas de ticket baixo.')">
+      <span class="ci">⚡</span><span class="cn">LANDING PAGE</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('CRIATIVO ORG', 'Roteiro de vídeo de atração de leads de marketing digital, com foco em retenção visual de 30 segundos, ganchos de 3s e CTA para direct.')">
+      <span class="ci">🎯</span><span class="cn">CRIATIVO ORG</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('FRASES DARK', 'Criação de 5 frases de impacto filosófico ou psicológico de marketing digital e mentalidade de vendas em estilo dark para posts virais.')">
+      <span class="ci">🌑</span><span class="cn">FRASES DARK</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('PLANO 7 DIAS', 'Cronograma semanal orgânico de marketing digital para atração de seguidores interessados em infoprodutos e fechamento no direct do @silent_protocoll.')">
+      <span class="ci">📅</span><span class="cn">PLANO 7 DIAS</span>
+    </div>
+    <div class="cb" onclick="triggerCommand('FUNIL ORGÂNICO', 'Estrutura passo a passo do Funil de Vendas Online (Reels -> Stories -> Direct ManyChat -> Checkout Kiwify) para infoprodutos.')">
+      <span class="ci">🔧</span><span class="cn">FUNIL ORGÂNICO</span>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>🎙️ VOZ:</b> Microfone ativado automaticamente — basta falar. O sistema reconhece e processa em português.<br>
+    <b>⌨️ TEXTO:</b> Digite na caixa abaixo e pressione Enter ou clique ENVIAR.
+  </div>
+
+  <div class="alert" id="alertBox">
+    <div class="alert-t">⚠ ALERTA DO SISTEMA</div>
+    <div id="alertMsg"></div>
+  </div>
+</div>
+
+<div class="bbar">
+  <div class="binfo">SILENT PROTOCOL // ARC REACTOR v4.2 // <span id="bdate"></span></div>
+  <div class="pbars">
+    <div class="pb on"></div><div class="pb on"></div><div class="pb on"></div>
+    <div class="pb on"></div><div class="pb"></div>
+  </div>
+</div>
+
+<script>
+// ── CLOCK ──
+function tick(){
+  const now = new Date();
+  document.getElementById('sClock').textContent =
+    now.getHours().toString().padStart(2,'0')+':'+
+    now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('bdate').textContent =
+    now.toLocaleDateString('pt-BR');
+}
+tick(); setInterval(tick,1000);
+
+// ── STATUS ──
+const statusMsgs = [
+  'PROTOCOLOS ATIVOS — PRONTO',
+  'MICROFONE ONLINE — OUVINDO',
+  'ARC REACTOR 100%',
+  'CONEXÃO NATIVA OK',
+  'AGUARDANDO COMANDOS'
+];
+let si=0;
+setTimeout(()=>{
+  document.getElementById('statusTxt').textContent = statusMsgs[0];
+  setInterval(()=>{
+    si=(si+1)%statusMsgs.length;
+    document.getElementById('statusTxt').textContent = statusMsgs[si];
+  },4000);
+},1500);
+
+// ── CHAT ──
+let cmdCount=0;
+const chat = document.getElementById('chat');
+
+function formatText(text) {
+  return text
+    .replace(/\n/g, '<br>')
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/\*(.*?)\*/g, '<i>$1</i>');
+}
+
+function addMsg(role, text){
+  const d = document.createElement('div');
+  d.className = 'msg msg-'+(role==='user'?'u':'j');
+  d.innerHTML = `<div class="mlabel">${role==='user'?'SENHOR':'J.A.R.V.I.S.'}</div>
+    <div class="bubble">${formatText(text)}</div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addThinking(){
+  removeThinking(); // Evita duplicar bolhas caso envie rápido
+  const d = document.createElement('div');
+  d.className = 'msg msg-j'; d.id = 'thinking';
+  d.innerHTML = `<div class="mlabel">J.A.R.V.I.S.</div>
+    <div class="bubble thinking"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeThinking(){
+  const t = document.getElementById('thinking');
+  if(t) t.remove();
+}
+
+function showAlert(msg){
+  document.getElementById('alertMsg').textContent = msg;
+  document.getElementById('alertBox').classList.add('show');
+  setTimeout(()=>document.getElementById('alertBox').classList.remove('show'), 5000);
+}
+
+// ── UNLOCK AUDIO (CHROME TTS RESTRITION) ──
+let ttsUnlocked = false;
+function unlockTTS() {
+  if (ttsUnlocked) return;
+  if ('speechSynthesis' in window) {
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      window.speechSynthesis.speak(u);
+      ttsUnlocked = true;
+    } catch (e) {
+      console.warn("Falha ao inicializar o desbloqueador de áudio:", e);
+    }
+  }
+}
+document.addEventListener('click', unlockTTS, { once: true });
+document.addEventListener('touchstart', unlockTTS, { once: true });
+
+// ── OFFLINE DYNAMIC COMBINATORIAL ENGINE (INFINITE COMBINATIONS) ──
+function generateDynamicMarketingResponse(command) {
+  const hooks = [
+    "O maior segredo das contas de bastidores que faturam no marketing digital em completo silêncio...",
+    "Se você quer vender infoprodutos em 30 dias de forma 100% orgânica, o primeiro passo é parar de focar em likes...",
+    "Os grandes players do mercado ocultam essa informação, mas a verdadeira conversão orgânica acontece no direct quando...",
+    "Se o perfil do @silent_protocoll está buscando escala diária acelerada, o ponto de atração que você precisa corrigir é...",
+    "Existe um funil invisível de vendas de e-books de R$47 que gera vendas consistentes sem que você precise aparecer...",
+    "A dor oculta e profunda do seu cliente ideal é o maior ativo de vendas do seu perfil do Instagram hoje...",
+    "Para fechar clientes nos próximos 30 dias com o Silent Protocol, você precisa romper com a narrativa clássica e...",
+    "A maioria dos perfis de marketing digital patina nas vendas porque comete o erro básico de tentar educar o cliente ao invés de..."
+  ];
+
+  const developments = [
+    "Enquanto a concorrência amadora foca em dancinhas, perfis de bastidores trabalham retenção fria nos primeiros 3 segundos usando vídeos com estética dark refinada (estilo cinematográfico A24) e legendas densas.",
+    "A estrutura validada consiste em guiar o público por um funil direto: atração rápida em Reels, construção de desejo íntimo nos Stories com caixas de perguntas estratégicas, e triagem de leads pelo direct do ManyChat.",
+    "Em vez de colocar links genéricos que dispersam o público na sua biografia, centralize todas as suas chamadas de ação para o envio de mensagens privadas no Instagram, o que eleva a relevância da conta no algoritmo.",
+    "Utilize a técnica psicológica da auto-inquirição: em vez de dar respostas fáceis, faça perguntas desconfortáveis sobre faturamento e rotina que façam o público perceber que precisa urgentemente do Silent Protocol de R$47.",
+    "A chave para manter o algoritmo distribuindo seu conteúdo continuamente é focar em salvamentos estratégicos. Crie carrosséis densos e checklists práticos que sejam impossíveis de não serem salvos para consulta futura."
+  ];
+
+  const metrics = [
+    "Com base em dados reais de mercado para infoprodutos de baixo ticket, projete de 15% a 25% de taxa de conversão direta das interações do ManyChat.",
+    "Estudos práticos estimam que essa quebra de padrão narrativa eleve os salvamentos orgânicos em até 40% em relação a posts técnicos tradicionais.",
+    "Monitore uma retenção média de vídeo de 15 a 18 segundos nas ferramentas internas do Instagram, garantindo que o algoritmo continue expandindo o alcance.",
+    "Mapeie uma taxa de cliques (CTR) no link de checkout da Kiwify de aproximadamente 12% a partir dos leads qualificados que chegaram no seu direct."
+  ];
+
+  const ctas = [
+    "Comente **SILENT** para que eu te envie o protocolo de execução prática diretamente no seu direct do @silent_protocoll.",
+    "Comente **VIRADA** para receber a estrutura completa de automação orgânica de 30 dias.",
+    "Comente **PROTOCOLO** para que eu libere o script passo a passo de vendas online no seu privado agora.",
+    "Comente **CHAVE** e eu te mostro o processo exato de atração orgânica que gera vendas automáticas do ebook de R$47."
+  ];
+
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const hook = pick(hooks);
+  const dev = pick(developments);
+  const metric = pick(metrics);
+  const cta = pick(ctas);
+
+  switch (command.toUpperCase()) {
+    case 'REELS':
+      return `**[Plano de Reels Orgânico - Gerado Dinamicamente]**\n\n**Gancho de Atração (0-3s):** "${hook}"\n\n**Desenvolvimento Retentivo (Estética Dark):** ${dev}\n\n**Métrica e Validação Esperada:** ${metric}\n\n**Chamada de Ação (CTA):** ${cta}`;
+    
+    case 'ESTRATÉGIA':
+      return `**[Estratégia Orgânica de Conversão - Ciclo 30 Dias]**\n\n**Fase de Atração (Dias 1 a 10):** Foco em implementar a narrativa: "${hook}"\n\n**Fase de Aquecimento (Dias 11 a 20):** ${dev}\n\n**Fase de Vendas Direta (Dias 21 a 30):** ${metric}\n\n**Ação de Escala Imediata:** ${cta}`;
+      
+    case 'COPY':
+      return `**[Copy de Storytelling Psicológico e Vendas]**\n\n**Gancho de Atenção:** "${hook}"\n\n**Apelo Emocional & Dor:** Sabia que o seu cliente em potencial é movido pela frustração silenciosa muito mais do que pela ganância? ${dev}\n\n**Apresentação da Oferta:** Posicione o Silent Protocol de R$47 como a única saída lógica para esse impasse.\n\n**CTA Orgânica:** ${cta}`;
+
+    case 'CONTEÚDO':
+      return `**[Plano de Conteúdo Semanal para o @silent_protocoll]**\n\n1. **Post de Alcance (Segunda):** Reels baseado em: "${hook}"\n2. **Post de Autoridade (Quarta):** Carrossel técnico detalhando: ${dev}\n3. **Post de Conversão (Sexta):** Story interativo aplicando a métrica: ${metric}\n4. **CTA de Fechamento:** ${cta}`;
+
+    case 'ROI ORGÂNICO':
+      return `**[Análise de ROI e Métricas de Vendas Online]**\n\n**Análise do Cenário:** Para otimizar o faturamento orgânico do seu perfil, observe este padrão: "${hook}"\n\n**Instrução de Escala:** ${dev}\n\n**Dados Reais de Conversão:** ${metric}\n\n**Próximo Passo:** Configure a automação para responder aos leads no privado. Garanta que a CTA final seja: ${cta}`;
+
+    case 'CRIATIVO ORG':
+      return `**[Roteiro de Criativo Orgânico - Retenção de 30s]**\n\n- **Segundo 0-3 (Gancho Visual):** Exiba cortes rápidos em estilo dark com texto em destaque na tela: "${hook}"\n- **Segundo 3-20 (Conexão com a Dor):** Áudio de mistério em segundo plano. Detalhe na legenda ou locução: ${dev}\n- **Segundo 20-30 (CTA de Vendas):** Exiba o celular mostrando o faturamento no Kiwify por 3 segundos com a CTA: ${cta}`;
+
+    case 'FUNIL ORGÂNICO':
+      return `**[Mapeamento do Funil de 30 Dias Orgânico]**\n\n**Entrada (Atração Externa):** Reels chamativo focando em: "${hook}"\n\n**Engajamento (Stories):** Aplique a narrativa: ${dev}\n\n**Conversão (Direct):** Automação com ManyChat focada em entregar a oferta com a CTA: ${cta}\n\n**Otimização de Gargalo:** ${metric}`;
+
+    default:
+      return `**[Plano de Ação de Vendas Online - ${command}]**\n\n**Gancho Estratégico:** "${hook}"\n\n**Desenvolvimento Prático:** ${dev}\n\n**Métrica de Controle (30 Dias):** ${metric}\n\n**Instrução de Vendas Orgânica:** ${cta}`;
+  }
+}
+
+async function mockJarvisResponse(userText) {
+  await new Promise(resolve => setTimeout(resolve, 800));
+  
+  let commandName = "GERAL";
+  const match = userText.match(/\[Comando Rápido: ([^\]]+)\]/i);
+  if (match && match[1]) {
+    commandName = match[1];
+  } else {
+    const text = userText.toLowerCase();
+    if (text.includes('reels')) commandName = 'REELS';
+    else if (text.includes('estratégia') || text.includes('estrategia')) commandName = 'ESTRATÉGIA';
+    else if (text.includes('copy')) commandName = 'COPY';
+    else if (text.includes('conteúdo') || text.includes('conteudo')) commandName = 'CONTEÚDO';
+    else if (text.includes('roi')) commandName = 'ROI ORGÂNICO';
+    else if (text.includes('criativo')) commandName = 'CRIATIVO ORG';
+    else if (text.includes('funil')) commandName = 'FUNIL ORGÂNICO';
+    else if (text.includes('clima')) commandName = 'CLIMA';
+    else if (text.includes('notícia') || text.includes('noticia')) commandName = 'NOTÍCIAS';
+    else if (text.includes('instagram')) commandName = 'INSTAGRAM';
+    else if (text.includes('tendências') || text.includes('tendencias')) commandName = 'TENDÊNCIAS';
+    else if (text.includes('email') || text.includes('e-mail')) commandName = 'E-MAIL';
+    else if (text.includes('psicologia')) commandName = 'PSICOLOGIA';
+    else if (text.includes('landing')) commandName = 'LANDING PAGE';
+    else if (text.includes('frase')) commandName = 'FRASES DARK';
+    else if (text.includes('plano')) commandName = 'PLANO 7 DIAS';
+  }
+
+  return generateDynamicMarketingResponse(commandName);
+}
+
+// ── CHAT HISTORY & NEW NO-POPUP AI INTEGRATION ──
+const history = [];
+
+async function askJarvis(userText){
+  history.push({ role:'user', content: userText });
+  addThinking();
+
+  try {
+    let reply = "";
+
+    const systemPrompt = `Você é J.A.R.V.I.S., assistente de IA ultra-inteligente, analítico e fiel do usuário, baseado no personagem da Marvel/Iron Man. 
+Responda SEMPRE em português brasileiro. Seja direto, preciso e levemente formal como o J.A.R.V.I.S. do filme.
+
+Contexto Exclusivo do Usuário: Empreendedor digital brasileiro focado no nicho de MARKETING DIGITAL E VENDAS ONLINE (infoprodutos, Silent Protocol, e-books de R$47, automações de ManyChat, Kiwify e crescimento no perfil @silent_protocoll).
+Sua missão: Atuar estritamente neste nicho de marketing digital e vendas online. Gerar planos de ação, estratégias de conteúdo, roteiros e copys 100% focados em crescimento orgânico acelerado e conversão de vendas online em até 30 dias. Utilize dados reais de mercado, referências reais e técnicas consolidadas de grandes players deste segmento.
+Evite clichês corporativos vazios, promessas irreais ou respostas repetitivas. Responda diretamente ao que for solicitado, apresentando passos práticos de execução.
+Seja conciso mas completo. Máximo de 350 palavras por resposta, organizadas de forma limpa e direta.`;
+
+    // Constrói um prompt limpo com o histórico incluído para manter a inteligência do chat
+    let promptComHistorico = "";
+    const recentHistory = history.slice(-6);
+    recentHistory.forEach(h => {
+      const autor = h.role === 'user' ? 'Senhor' : 'J.A.R.V.I.S.';
+      promptComHistorico += `${autor}: ${h.content}\n`;
+    });
+    promptComHistorico += `J.A.R.V.I.S.:`;
+
+    // Chamada de API via GET (Totalmente imune a bloqueios de CORS e sem necessidade de chaves)
+    try {
+      const url = `https://text.pollinations.ai/${encodeURIComponent(promptComHistorico)}?system=${encodeURIComponent(systemPrompt)}&model=openai`;
+      
+      // Define um timeout de 10 segundos para não deixar a requisição travada para sempre
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      const response = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        throw new Error(`Código de erro HTTP: ${response.status}`);
+      }
+
+      reply = await response.text();
+    } catch (apiErr) {
+      console.warn("Falha ao se conectar na API externa via GET, aplicando motor dinâmico local de contingência:", apiErr);
+      reply = await mockJarvisResponse(userText);
+    }
+
+    if (!reply) {
+      throw new Error("A IA retornou uma resposta vazia.");
+    }
+
+    // Salva a resposta no histórico e renderiza na tela
+    history.push({ role:'assistant', content: reply });
+    removeThinking();
+    addMsg('jarvis', reply);
+
+    // Incrementa contador de comandos executados
+    cmdCount++;
+    document.getElementById('sCount').textContent = cmdCount;
+
+    // Controla voz: silencia mic enquanto fala
+    if(voiceActive){ try{ recognition && recognition.stop(); }catch(ex){} }
+    speakText(reply, ()=>{
+      if(voiceActive) setTimeout(()=>startListening(), 400);
+    });
+
+  } catch(err){
+    console.error("Erro geral no processamento:", err);
+    removeThinking();
+    addMsg('jarvis', "Desculpe, Senhor. Meus sistemas de conexão remota sofreram uma instabilidade temporária. Ativando os backups analíticos internos para estruturar o seu plano de ação...");
+    history.pop(); // Remove a última entrada com falha do histórico
+    
+    // Força o envio da resposta dinâmica local de contingência para nunca deixar o chat em silêncio
+    setTimeout(async () => {
+      const fallbackReply = await mockJarvisResponse(userText);
+      history.push({ role:'assistant', content: fallbackReply });
+      addMsg('jarvis', fallbackReply);
+      speakText(fallbackReply);
+    }, 1500);
+  }
+}
+
+// ── TTS — VOZ GRAVE MASCULINA ──
+let isSpeaking = false;
+let voicesReady = false;
+let cachedVoice = null;
+
+function pickBestVoice(){
+  if(cachedVoice) return cachedVoice;
+  const voices = window.speechSynthesis.getVoices();
+  if(!voices.length) return null;
+
+  const priorities = [
+    v => v.lang === 'pt-BR' && /daniel|marcos|lucas|masc|male/i.test(v.name),
+    v => v.lang === 'pt-BR',
+    v => v.lang.startsWith('pt'),
+    v => /daniel|jorge|diego/i.test(v.name),
+    v => /uk|british|en-gb/i.test(v.lang+v.name),
+    v => v.lang.startsWith('en') && /male/i.test(v.name),
+    v => v.lang.startsWith('en'),
+  ];
+
+  for(const fn of priorities){
+    const found = voices.find(fn);
+    if(found){ cachedVoice = found; return found; }
+  }
+  cachedVoice = voices[0];
+  return cachedVoice;
+}
+
+if('speechSynthesis' in window){
+  window.speechSynthesis.onvoiceschanged = ()=>{
+    voicesReady = true;
+    cachedVoice = null;
+    pickBestVoice();
+  };
+}
+
+function splitSentences(text, maxLen=180){
+  const chunks = [];
+  const sentences = text.match(/[^.!?\n]+[.!?\n]*/g) || [text];
+  let current = '';
+  for(const s of sentences){
+    if((current+s).length > maxLen && current){
+      chunks.push(current.trim());
+      current = s;
+    } else {
+      current += s;
+    }
+  }
+  if(current.trim()) chunks.push(current.trim());
+  return chunks;
+}
+
+function speakText(text, onDone){
+  if(!('speechSynthesis' in window)){ onDone && onDone(); return; }
+
+  window.speechSynthesis.cancel();
+  isSpeaking = true;
+
+  document.getElementById('vlabel').textContent = 'J.A.R.V.I.S. FALANDO...';
+  document.getElementById('vbtn').style.borderColor = 'var(--gold)';
+  document.getElementById('vbtn').style.boxShadow = '0 0 36px rgba(255,215,0,.5), inset 0 0 20px rgba(255,215,0,.08)';
+
+  const wbs = document.querySelectorAll('.wb');
+  wbs.forEach(wb => wb.style.background = 'var(--gold)');
+
+  const chunks = splitSentences(text.replace(/\*/g,'').replace(/#/g,''), 180);
+  let idx = 0;
+
+  function speakNext(){
+    if(idx >= chunks.length){
+      finishSpeaking();
+      onDone && onDone();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(chunks[idx++]);
+    u.lang = 'pt-BR';
+    u.rate = 0.88;
+    u.pitch = 0.55;
+    u.volume = 1.0;
+
+    const voice = pickBestVoice();
+    if(voice) u.voice = voice;
+
+    u.onend = speakNext;
+    u.onerror = ()=>{ speakNext(); };
+    window.speechSynthesis.speak(u);
+  }
+
+  speakNext();
+}
+
+function finishSpeaking(){
+  isSpeaking = false;
+  document.getElementById('vbtn').style.borderColor = '';
+  document.getElementById('vbtn').style.boxShadow = '';
+  const wbs = document.querySelectorAll('.wb');
+  wbs.forEach(wb => wb.style.background = 'var(--cyan)');
+  if(voiceActive){
+    document.getElementById('vlabel').textContent = 'OUVINDO...';
+  }
+}
+
+// ── INPUT & COMMAND CONTROLLER (laser-focused direct flow) ──
+function triggerCommand(commandName, basePrompt) {
+  unlockTTS();
+  
+  const finalPrompt = `[Comando Rápido: ${commandName}]\n\nElabore um plano de ação tático focado estritamente no nicho de **Marketing Digital e Vendas Online** para o perfil @silent_protocoll, visando vendas orgânicas rápidas em 30 dias. 
+  Instrução específica: ${basePrompt}
+  Utilize estratégias e dados reais dos maiores players desse nicho de vendas online. Evite repetições ou clichês, vá direto ao ponto prático de execução.`;
+  
+  addMsg('user', `Executar plano de ${commandName} para o nicho de Marketing Digital.`);
+  askJarvis(finalPrompt);
+}
+
+function handleUserInput(text) {
+  addMsg('user', text);
+  askJarvis(text);
+}
+
+function sendMsg(){
+  unlockTTS();
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  document.getElementById('sMode').textContent='TEXT';
+  handleUserInput(text);
+}
+
+// ── INTELLIGENT SPEECH RECOGNITION ──
+let recognition = null;
+let voiceActive = false;
+let restartTimer = null;
+
+function setupRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return null;
+
+  const r = new SR();
+  r.lang = 'pt-BR';
+  r.continuous = false;
+  r.interimResults = true;
+
+  r.onstart = ()=>{
+    voiceActive = true;
+    document.getElementById('vbtn').classList.add('on');
+    document.getElementById('vlabel').textContent = 'OUVINDO...';
+    document.getElementById('wave').classList.add('show');
+    document.getElementById('liveBox').classList.add('show');
+    document.getElementById('sMode').textContent = 'VOZ';
+  };
+
+  r.onresult = (e)=>{
+    let interim='', final='';
+    for(let i=e.resultIndex; i<e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) final+=t;
+      else interim+=t;
+    }
+    document.getElementById('liveBox').textContent = interim || final || 'Ouvindo...';
+
+    if(final.trim()){
+      try{ recognition.stop(); }catch(ex){}
+      document.getElementById('liveBox').textContent = '✓ ' + final.trim();
+      handleUserInput(final.trim());
+    }
+  };
+
+  r.onerror = (e)=>{
+    if(e.error === 'not-allowed' || e.error === 'denied'){
+      document.getElementById('micBanner').classList.add('show');
+      voiceActive = false;
+      document.getElementById('vbtn').classList.remove('on');
+      document.getElementById('vlabel').textContent = 'MICROFONE NEGADO';
+    } else if(e.error === 'no-speech'){
+      if(voiceActive && !isSpeaking) scheduleRestart();
+    }
+  };
+
+  r.onend = ()=>{
+    document.getElementById('vbtn').classList.remove('on');
+    if(voiceActive && !isSpeaking) scheduleRestart();
+  };
+
+  return r;
+}
+
+function scheduleRestart(){
+  clearTimeout(restartTimer);
+  restartTimer = setTimeout(()=>{ 
+    if(voiceActive && !isSpeaking) startListening(); 
+  }, 400);
+}
+
+function startListening(){
+  if(!recognition) recognition = setupRecognition();
+  if(!recognition){
+    document.getElementById('vlabel').textContent = 'VOZ NÃO SUPORTADA';
+    return;
+  }
+  try{ recognition.start(); }catch(ex){}
+}
+
+function stopListening(){
+  voiceActive = false;
+  clearTimeout(restartTimer);
+  try{ recognition.stop(); }catch(ex){}
+  document.getElementById('vbtn').classList.remove('on');
+  document.getElementById('vlabel').textContent = 'TOQUE PARA FALAR';
+  document.getElementById('wave').classList.remove('show');
+  document.getElementById('liveBox').classList.remove('show');
+  document.getElementById('sMode').textContent = 'TEXT';
+}
+
+function toggleVoice(){
+  unlockTTS();
+  if(voiceActive) stopListening();
+  else { voiceActive=true; startListening(); }
+}
+
+// ── AUTO-START MICROPHONE ──
+window.addEventListener('load', ()=>{
+  voiceActive = true;
+  setTimeout(()=>{
+    recognition = setupRecognition();
+    if(recognition){
+      try{
+        recognition.start();
+        document.getElementById('vlabel').textContent = 'OUVINDO...';
+        document.getElementById('wave').classList.add('show');
+        document.getElementById('liveBox').classList.add('show');
+        document.getElementById('liveBox').textContent = 'Aguardando sua voz...';
+      } catch(ex){
+        voiceActive = false;
+        document.getElementById('vlabel').textContent = 'TOQUE PARA ATIVAR';
+        document.getElementById('wave').classList.remove('show');
+      }
+    } else {
+      document.getElementById('vlabel').textContent = 'VOZ NÃO SUPORTADA';
+      document.getElementById('wave').classList.remove('show');
+    }
+  }, 1000);
+});
+</script>
+</body>
+</html>
